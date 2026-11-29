@@ -57,10 +57,16 @@ class Material extends Model
     // out        : stok berkurang sebesar $quantity (tidak boleh melebihi stok).
     // adjustment : $quantity adalah stok hasil hitung fisik; yang dicatat adalah selisihnya.
     //
+    // $productionOrderId diisi kalau pencatatan ini adalah pemakaian bahan untuk sebuah produksi.
     // Kalau tidak valid, dilempar ValidationException supaya form kembali dengan pesan.
-    public function recordMovement(string $type, string|int|float $quantity, ?string $note, ?int $userId): MaterialStockMovement
-    {
-        return DB::transaction(function () use ($type, $quantity, $note, $userId) {
+    public function recordMovement(
+        string $type,
+        string|int|float $quantity,
+        ?string $note,
+        ?int $userId,
+        ?int $productionOrderId = null
+    ): MaterialStockMovement {
+        return DB::transaction(function () use ($type, $quantity, $note, $userId, $productionOrderId) {
             $material = self::whereKey($this->id)->lockForUpdate()->firstOrFail();
 
             // Dihitung dalam satuan seperseratus supaya tidak ada selisih pembulatan desimal.
@@ -99,6 +105,7 @@ class Material extends Model
             $material->forceFill(['current_stock' => number_format($after / 100, 2, '.', '')])->save();
 
             return $material->stockMovements()->create([
+                'production_order_id' => $productionOrderId,
                 'created_by' => $userId,
                 'type' => $type,
                 'quantity' => number_format($change / 100, 2, '.', ''),

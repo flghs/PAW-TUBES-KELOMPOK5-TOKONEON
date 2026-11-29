@@ -43,6 +43,10 @@
             class="inline-block rounded-md border border-green-500 px-4 py-2 text-green-300 hover:bg-green-500/10">
             Chat pembeli lewat WhatsApp
         </a>
+        <a href="{{ route('staff.production.create', ['order' => $order->id]) }}"
+            class="ml-2 inline-block rounded-md border border-cyan-500 px-4 py-2 text-cyan-300 hover:bg-cyan-500/10">
+            Buat produksi untuk pesanan ini
+        </a>
     </div>
 @endif
 

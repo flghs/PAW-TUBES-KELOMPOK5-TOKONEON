@@ -26,6 +26,11 @@
                     Pesanan
                 </a>
 
+                <a href="{{ route('staff.production.index') }}"
+                    class="block rounded-md px-3 py-2 {{ request()->routeIs('staff.production.*') ? 'bg-cyan-400/10 text-cyan-300' : 'text-zinc-300 hover:bg-zinc-800' }}">
+                    Produksi
+                </a>
+
                 <a href="{{ route('staff.materials.index') }}"
                     class="flex items-center justify-between rounded-md px-3 py-2 {{ request()->routeIs('staff.materials.*', 'admin.materials.*') ? 'bg-cyan-400/10 text-cyan-300' : 'text-zinc-300 hover:bg-zinc-800' }}">
                     <span>Bahan baku</span>

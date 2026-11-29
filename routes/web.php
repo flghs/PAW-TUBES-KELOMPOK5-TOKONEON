@@ -15,6 +15,7 @@ use App\Http\Controllers\OrderProofController;
 use App\Http\Controllers\Staff\MaterialController as StaffMaterialController;
 use App\Http\Controllers\Staff\MaterialStockController;
 use App\Http\Controllers\Staff\OrderController as StaffOrderController;
+use App\Http\Controllers\Staff\ProductionOrderController;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -92,4 +93,14 @@ Route::middleware(['auth', EnsureUserHasRole::class . ':' . User::ROLE_STAFF . '
         Route::get('/materials', [StaffMaterialController::class, 'index'])->name('materials.index');
         Route::get('/materials/{material}', [StaffMaterialController::class, 'show'])->name('materials.show');
         Route::post('/materials/{material}/stock', [MaterialStockController::class, 'store'])->name('materials.stock.store');
+
+        // Produksi dan pemakaian bahan. "create" harus di atas "{production}".
+        Route::get('/production', [ProductionOrderController::class, 'index'])->name('production.index');
+        Route::get('/production/create', [ProductionOrderController::class, 'create'])->name('production.create');
+        Route::post('/production', [ProductionOrderController::class, 'store'])->name('production.store');
+        Route::get('/production/{production}', [ProductionOrderController::class, 'show'])->name('production.show');
+        Route::post('/production/{production}/start', [ProductionOrderController::class, 'start'])->name('production.start');
+        Route::post('/production/{production}/materials', [ProductionOrderController::class, 'addMaterial'])->name('production.materials.store');
+        Route::post('/production/{production}/complete', [ProductionOrderController::class, 'complete'])->name('production.complete');
+        Route::post('/production/{production}/cancel', [ProductionOrderController::class, 'cancel'])->name('production.cancel');
     });

@@ -52,13 +52,34 @@
                         class="block rounded-md px-3 py-2 {{ request()->routeIs('admin.gallery.*') ? 'bg-cyan-400/10 text-cyan-300' : 'text-zinc-300 hover:bg-zinc-800' }}">
                         Galeri custom
                     </a>
+
+                    <p class="px-3 pt-4 text-xs uppercase tracking-widest text-zinc-500">Admin</p>
+                    <a href="{{ route('admin.reports.sales') }}"
+                        class="block rounded-md px-3 py-2 {{ request()->routeIs('admin.reports.sales*') ? 'bg-cyan-400/10 text-cyan-300' : 'text-zinc-300 hover:bg-zinc-800' }}">
+                        Laporan penjualan
+                    </a>
+                    <a href="{{ route('admin.reports.materials') }}"
+                        class="block rounded-md px-3 py-2 {{ request()->routeIs('admin.reports.materials*') ? 'bg-cyan-400/10 text-cyan-300' : 'text-zinc-300 hover:bg-zinc-800' }}">
+                        Laporan bahan
+                    </a>
+                    <a href="{{ route('admin.staff-accounts.index') }}"
+                        class="block rounded-md px-3 py-2 {{ request()->routeIs('admin.staff-accounts.*') ? 'bg-cyan-400/10 text-cyan-300' : 'text-zinc-300 hover:bg-zinc-800' }}">
+                        Akun staff
+                    </a>
                 @endif
             </nav>
 
-            <form method="POST" action="{{ route('logout') }}" class="mt-6">
-                @csrf
-                <button type="submit" class="text-sm text-zinc-400 hover:text-pink-400">Keluar</button>
-            </form>
+            <div class="mt-6 space-y-2 text-sm">
+                <a href="{{ route('account.password.edit') }}"
+                    class="block {{ request()->routeIs('account.*') ? 'text-cyan-300' : 'text-zinc-400 hover:text-cyan-300' }}">
+                    Ganti password
+                </a>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="text-zinc-400 hover:text-pink-400">Keluar</button>
+                </form>
+            </div>
         </aside>
 
         <main class="flex-1 p-6 md:p-10">

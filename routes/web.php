@@ -1,9 +1,13 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\GalleryItemController;
 use App\Http\Controllers\Admin\MaterialController as AdminMaterialController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\StaffAccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\Customer\CheckoutController;
@@ -12,6 +16,7 @@ use App\Http\Controllers\CustomPageController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderProofController;
+use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\MaterialController as StaffMaterialController;
 use App\Http\Controllers\Staff\MaterialStockController;
 use App\Http\Controllers\Staff\OrderController as StaffOrderController;
@@ -59,6 +64,12 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Ganti password sendiri.
+    Route::get('/account/password', [AccountController::class, 'edit'])->name('account.password.edit');
+    Route::put('/account/password', [AccountController::class, 'update'])
+        ->middleware('throttle:6,1')
+        ->name('account.password.update');
 });
 
 // Hanya admin.
@@ -66,13 +77,28 @@ Route::middleware(['auth', EnsureUserHasRole::class . ':' . User::ROLE_ADMIN])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::view('/', 'admin.dashboard')->name('dashboard');
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::resource('categories', CategoryController::class)->except('show');
         Route::resource('products', ProductController::class)->except('show');
         Route::resource('gallery', GalleryItemController::class)->except('show');
 
         // Data bahan baku: tambah dan ubah (tidak ada hapus, hanya dinonaktifkan).
         Route::resource('materials', AdminMaterialController::class)->only(['create', 'store', 'edit', 'update']);
+
+        // Laporan (tampil dan unduh CSV).
+        Route::get('/reports/sales', [ReportController::class, 'sales'])->name('reports.sales');
+        Route::get('/reports/sales/export', [ReportController::class, 'salesExport'])->name('reports.sales.export');
+        Route::get('/reports/materials', [ReportController::class, 'materials'])->name('reports.materials');
+        Route::get('/reports/materials/export', [ReportController::class, 'materialsExport'])->name('reports.materials.export');
+
+        // Akun staff. "create" harus di atas "{account}".
+        Route::get('/staff-accounts', [StaffAccountController::class, 'index'])->name('staff-accounts.index');
+        Route::get('/staff-accounts/create', [StaffAccountController::class, 'create'])->name('staff-accounts.create');
+        Route::post('/staff-accounts', [StaffAccountController::class, 'store'])->name('staff-accounts.store');
+        Route::get('/staff-accounts/{account}/edit', [StaffAccountController::class, 'edit'])->name('staff-accounts.edit');
+        Route::put('/staff-accounts/{account}', [StaffAccountController::class, 'update'])->name('staff-accounts.update');
+        Route::post('/staff-accounts/{account}/toggle', [StaffAccountController::class, 'toggle'])->name('staff-accounts.toggle');
+        Route::post('/staff-accounts/{account}/password', [StaffAccountController::class, 'resetPassword'])->name('staff-accounts.password');
     });
 
 // Staff dan admin.
@@ -80,7 +106,7 @@ Route::middleware(['auth', EnsureUserHasRole::class . ':' . User::ROLE_STAFF . '
     ->prefix('staff')
     ->name('staff.')
     ->group(function () {
-        Route::view('/', 'staff.dashboard')->name('dashboard');
+        Route::get('/', [StaffDashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/orders', [StaffOrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [StaffOrderController::class, 'show'])->name('orders.show');

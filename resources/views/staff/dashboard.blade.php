@@ -4,5 +4,9 @@
 
 @section('content')
 <h1 class="text-2xl font-semibold text-cyan-300">Dashboard Staff</h1>
-<p class="mt-2 text-zinc-400">Halo, {{ auth()->user()->name }}. Antrean chat dan request custom akan ditambahkan di fase berikutnya.</p>
+<p class="mt-1 mb-6 text-sm text-zinc-400">Halo, {{ auth()->user()->name }}. Ini yang perlu ditangani sekarang.</p>
+
+@include('partials.dashboard-cards', ['stats' => $stats])
+
+@include('partials.recent-orders', ['recentOrders' => $recentOrders])
 @endsection

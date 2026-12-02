@@ -1,25 +1,37 @@
-# Tahap 1: membangun CSS dan JS (Tailwind + Vite)
-FROM node:22-bookworm-slim AS assets
+
+
+FROM node:22-alpine AS assets
+
 WORKDIR /app
+
 COPY package.json package-lock.json ./
 RUN npm ci
+
 COPY vite.config.js ./
 COPY resources ./resources
 COPY public ./public
+
 RUN npm run build
 
-# Tahap 2: PHP dengan FrankenPHP
+
+
 FROM dunglas/frankenphp:1-php8.4-bookworm AS base
 
-RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && install-php-extensions intl zip pdo_pgsql
+RUN install-php-extensions \
+    intl \
+    zip \
+    pdo_mysql
 
 WORKDIR /app
+
+
 
 FROM base AS dependencies
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
 COPY composer.json composer.lock ./
+
 RUN composer install \
     --no-dev \
     --no-interaction \
@@ -29,31 +41,44 @@ RUN composer install \
     --prefer-dist
 
 COPY . .
+
 RUN mkdir -p \
-        storage/framework/cache \
-        storage/framework/sessions \
-        storage/framework/views \
-        bootstrap/cache \
+    storage/framework/cache \
+    storage/framework/sessions \
+    storage/framework/views \
+    bootstrap/cache \
     && composer dump-autoload --no-dev --classmap-authoritative
+
+
 
 FROM base AS runtime
 
 COPY --from=dependencies --chown=www-data:www-data /app /app
-COPY --from=assets --chown=www-data:www-data /app/public/build /app/public/build
-COPY --chown=www-data:www-data Caddyfile /etc/frankenphp/Caddyfile
 
-RUN setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
-    && chown -R www-data:www-data /config/caddy /data/caddy
+COPY --from=assets --chown=www-data:www-data \
+    /app/public/build /app/public/build
+
+COPY --chown=www-data:www-data \
+    Caddyfile /etc/frankenphp/Caddyfile
+
+RUN setcap CAP_NET_BIND_SERVICE=+ep /usr/local/bin/frankenphp \
+    && mkdir -p /config/caddy /data/caddy \
+    && chown -R www-data:www-data \
+        /app/storage \
+        /app/bootstrap/cache \
+        /config/caddy \
+        /data/caddy
+
 
 ENV PORT=80 \
     APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
-    CACHE_STORE=database \
-    SESSION_DRIVER=database \
-    SESSION_SECURE_COOKIE=true \
+    CACHE_STORE=file \
+    SESSION_DRIVER=file \
     QUEUE_CONNECTION=sync
 
 USER www-data
+
 
 CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]

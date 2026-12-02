@@ -20,7 +20,7 @@ FROM dunglas/frankenphp:1-php8.4-bookworm AS base
 RUN install-php-extensions \
     intl \
     zip \
-    pdo_mysql
+    pdo_pgsql
 
 WORKDIR /app
 
